@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { evaluateBotPolicy } from "../src/bot-policy.js";
+import { buildPermissionOutputs, evaluateBotPolicy } from "../src/bot-policy.js";
 import { loadConfig } from "../src/loader.js";
 
 describe("loadConfig", () => {
@@ -84,5 +84,31 @@ describe("evaluateBotPolicy", () => {
       targetRepos: ["0trust-Learn-It/org"],
     });
     assert.equal(profile.name, "pr-automation");
+  });
+
+  it("allows wildcard target only for profiles configured with '*'", () => {
+    const config = loadConfig(process.cwd());
+    const reconciler = evaluateBotPolicy(config.bots, {
+      profileName: "org-reconciler",
+      callerRepo: "0trust-Learn-It/org",
+      callerRef: "refs/heads/main",
+      targetRepos: ["*"],
+    });
+    assert.equal(reconciler.name, "org-reconciler");
+    const outputs = buildPermissionOutputs(reconciler);
+    assert.equal(outputs.permission_administration, "write");
+    assert.equal(outputs.permission_members, "write");
+    assert.equal(outputs.permission_pull_requests, undefined);
+
+    assert.throws(
+      () =>
+        evaluateBotPolicy(config.bots, {
+          profileName: "pr-automation",
+          callerRepo: "0trust-Learn-It/org",
+          callerRef: "refs/heads/main",
+          targetRepos: ["*"],
+        }),
+      /is not allowed/
+    );
   });
 });
