@@ -11,8 +11,10 @@ describe("parseBotCommand", () => {
     assert.deepEqual(parseBotCommand("@0trust-auto ping"), { kind: "ping" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker ping"), { kind: "ping" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker"), { kind: "help" });
-    assert.deepEqual(parseBotCommand("hey @0trust-app-broker /status"), { kind: "status" });
-    assert.deepEqual(parseBotCommand("@0trust-app-broker /whoami"), { kind: "whoami" });
+    assert.deepEqual(parseBotCommand("Please check this\n@0trust-auto /status"), {
+      kind: "status",
+    });
+    assert.deepEqual(parseBotCommand("  @0TRUST-AUTO /whoami"), { kind: "whoami" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker /audit"), { kind: "audit" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker /label security"), {
       kind: "label",
@@ -22,6 +24,13 @@ describe("parseBotCommand", () => {
       kind: "unknown",
       raw: "/nope",
     });
+  });
+
+  it("ignores prefix collisions, mid-sentence prose, inline backticks, and fenced code blocks", () => {
+    assert.equal(parseBotCommand("@0trust-auto-test ping"), null);
+    assert.equal(parseBotCommand("thanks @0trust-auto for checking"), null);
+    assert.equal(parseBotCommand("`@0trust-auto ping`"), null);
+    assert.equal(parseBotCommand("```text\n@0trust-auto ping\n```"), null);
   });
 });
 

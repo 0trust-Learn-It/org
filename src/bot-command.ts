@@ -14,24 +14,33 @@ export type ParsedCommand =
   | { kind: "label"; label: string }
   | { kind: "unknown"; raw: string };
 
+const MENTION_LINE_RE = /^(@0trust-auto|@0trust-app-broker)(?:\s+(.+))?$/i;
+
 export function parseBotCommand(commentBody: string): ParsedCommand | null {
-  const lower = commentBody.toLowerCase();
-  let matchedMention = "";
-  let bestIdx = -1;
-  for (const mention of BOT_MENTIONS) {
-    const idx = lower.indexOf(mention);
-    if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
-      bestIdx = idx;
-      matchedMention = mention;
+  let inCodeFence = false;
+  let after = "";
+  let matched = false;
+
+  for (const rawLine of commentBody.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith("```")) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence) continue;
+
+    const match = line.match(MENTION_LINE_RE);
+    if (match) {
+      matched = true;
+      after = (match[2] ?? "").trim();
+      break;
     }
   }
-  if (bestIdx === -1) return null;
 
-  const after = commentBody.slice(bestIdx + matchedMention.length).trim();
-  const firstLine = (after.split(/\r?\n/)[0] ?? "").trim();
-  if (!firstLine) return { kind: "help" };
+  if (!matched) return null;
+  if (!after) return { kind: "help" };
 
-  const parts = firstLine.split(/\s+/);
+  const parts = after.split(/\s+/);
   const cmd = (parts[0] ?? "").toLowerCase();
   const arg = parts[1] ?? "";
 
