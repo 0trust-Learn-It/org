@@ -30,7 +30,7 @@ export function evaluateBotPolicy(
   const allowAllTargets = profile.allowed_target_repos.includes("*");
   if (!allowAllTargets) {
     for (const target of input.targetRepos) {
-      if (!profile.allowed_target_repos.includes(target)) {
+      if (target === "*" || !profile.allowed_target_repos.includes(target)) {
         throw new Error(
           `Target repo "${target}" is not allowed for bot profile "${profile.name}".`
         );
@@ -38,6 +38,14 @@ export function evaluateBotPolicy(
     }
   }
   return profile;
+}
+
+export function buildPermissionOutputs(profile: BotProfileConfig): Record<string, string> {
+  const outputs: Record<string, string> = {};
+  for (const [permission, level] of Object.entries(profile.permissions)) {
+    outputs[`permission_${permission}`] = level;
+  }
+  return outputs;
 }
 
 function writeOutput(key: string, value: string): void {
@@ -57,7 +65,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     .filter(Boolean);
 
   if (targetRepos.length === 0) {
-    throw new Error("TARGET_REPOS must list at least one owner/repo.");
+    throw new Error("TARGET_REPOS must list at least one owner/repo or '*'.");
   }
 
   const config = loadConfig();
@@ -68,9 +76,18 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     targetRepos,
   });
 
-  // Output repo names without owner prefix for actions/create-github-app-token
-  const shortRepos = targetRepos.map((full) => full.split("/")[1] ?? full).join(",");
+  // Empty string instructs actions/create-github-app-token to scope to all installed org repos.
+  const shortRepos = targetRepos.includes("*")
+    ? ""
+    : targetRepos.map((full) => full.split("/")[1] ?? full).join(",");
+
   writeOutput("repositories", shortRepos);
   writeOutput("permissions_json", JSON.stringify(profile.permissions));
-  console.log(`Authorized bot profile "${profile.name}" for ${callerRepo} -> ${targetRepos.join(", ")}`);
+  for (const [key, value] of Object.entries(buildPermissionOutputs(profile))) {
+    writeOutput(key, value);
+  }
+
+  console.log(
+    `Authorized bot profile "${profile.name}" for ${callerRepo} (${callerRef}) -> ${targetRepos.join(", ")}`
+  );
 }
