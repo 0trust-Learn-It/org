@@ -6,4 +6,5 @@ maintainers:
   - c2pig
 members:
   - c2pigisme
-repositories: {}
+repositories:
+  org: push
