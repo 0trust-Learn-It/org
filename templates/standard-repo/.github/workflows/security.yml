@@ -8,11 +8,9 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   security:
     uses: 0trust-Learn-It/org/.github/workflows/reusable-security-scan.yml@main
     permissions:
       contents: read
-      pull-requests: write
