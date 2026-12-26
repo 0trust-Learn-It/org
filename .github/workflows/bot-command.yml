@@ -1,0 +1,73 @@
+name: Bot Command
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  command:
+    if: >-
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '@0trust-app-broker') &&
+      (github.event.comment.author_association == 'OWNER' ||
+       github.event.comment.author_association == 'MEMBER' ||
+       github.event.comment.author_association == 'COLLABORATOR')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted main branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Enforce config/bots/pr-automation.yaml policy
+        id: policy
+        env:
+          BOT_PROFILE: pr-automation
+          CALLER_REPO: ${{ github.repository }}
+          CALLER_REF: refs/heads/main
+          TARGET_REPOS: ${{ github.repository }}
+        run: npx tsx src/bot-policy.ts
+
+      - name: Mint down-scoped broker token (pr-automation)
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.ORG_BROKER_APP_ID }}
+          private-key: ${{ secrets.ORG_BROKER_APP_PRIVATE_KEY }}
+          owner: 0trust-Learn-It
+          repositories: ${{ steps.policy.outputs.repositories }}
+          permission-actions: ${{ steps.policy.outputs.permission_actions }}
+          permission-administration: ${{ steps.policy.outputs.permission_administration }}
+          permission-checks: ${{ steps.policy.outputs.permission_checks }}
+          permission-contents: ${{ steps.policy.outputs.permission_contents }}
+          permission-issues: ${{ steps.policy.outputs.permission_issues }}
+          permission-members: ${{ steps.policy.outputs.permission_members }}
+          permission-metadata: ${{ steps.policy.outputs.permission_metadata }}
+          permission-packages: ${{ steps.policy.outputs.permission_packages }}
+          permission-pull-requests: ${{ steps.policy.outputs.permission_pull_requests }}
+          permission-repository-projects: ${{ steps.policy.outputs.permission_repository_projects }}
+          permission-security-events: ${{ steps.policy.outputs.permission_security_events }}
+          permission-statuses: ${{ steps.policy.outputs.permission_statuses }}
+          permission-workflows: ${{ steps.policy.outputs.permission_workflows }}
+
+      - name: Execute bot command
+        env:
+          BROKER_TOKEN: ${{ steps.app-token.outputs.token }}
+          GITHUB_READ_TOKEN: ${{ github.token }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.comment.author_association }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: npx tsx src/bot-command.ts
