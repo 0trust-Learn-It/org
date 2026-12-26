@@ -1,0 +1,62 @@
+name: Reusable Shared Broker Bot Runner
+
+on:
+  workflow_call:
+    inputs:
+      bot_profile:
+        description: "Name of profile YAML under config/bots/"
+        type: string
+        required: true
+      target_repos:
+        description: "Comma-separated owner/repo list"
+        type: string
+        required: true
+    secrets:
+      ORG_BROKER_APP_ID:
+        required: true
+      ORG_BROKER_APP_PRIVATE_KEY:
+        required: true
+    outputs:
+      repositories:
+        description: "Validated target repository names"
+        value: ${{ jobs.authorize.outputs.repositories }}
+      permissions_json:
+        description: "Authorized down-scoped permissions JSON"
+        value: ${{ jobs.authorize.outputs.permissions_json }}
+
+permissions:
+  contents: read
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    outputs:
+      repositories: ${{ steps.policy.outputs.repositories }}
+      permissions_json: ${{ steps.policy.outputs.permissions_json }}
+    steps:
+      - name: Checkout org policy
+        uses: actions/checkout@v4
+        with:
+          repository: 0trust-Learn-It/org
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify caller against config/bots/${{ inputs.bot_profile }}.yaml
+        id: policy
+        env:
+          BOT_PROFILE: ${{ inputs.bot_profile }}
+          CALLER_REPO: ${{ github.repository }}
+          CALLER_REF: ${{ github.ref }}
+          TARGET_REPOS: ${{ inputs.target_repos }}
+        run: npx tsx src/bot-policy.ts
+
+      - name: Note token minting pattern
+        run: |
+          echo "Policy check passed for profile '${{ inputs.bot_profile }}'." >> "$GITHUB_STEP_SUMMARY"
+          echo "Pass outputs.repositories and exact permission-* fields to actions/create-github-app-token@v1 in a trusted main-ref job." >> "$GITHUB_STEP_SUMMARY"

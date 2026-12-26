@@ -1,0 +1,44 @@
+name: Create Team
+description: Request a new GitHub team in 0trust-Learn-It (creates a config/teams/*.yaml entry)
+title: "[team] "
+labels: ["automation"]
+body:
+  - type: input
+    id: slug
+    attributes:
+      label: Team slug
+      description: Lowercase letters, numbers, and hyphens only (e.g., platform-core)
+      placeholder: platform-core
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      placeholder: What does this team own?
+    validations:
+      required: true
+  - type: dropdown
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - closed
+        - secret
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: maintainers
+    attributes:
+      label: Maintainer GitHub handles
+      description: Comma-separated usernames (at least 1; no emails)
+      placeholder: c2pig
+    validations:
+      required: true
+  - type: input
+    id: members
+    attributes:
+      label: Member GitHub handles (optional)
+      description: Comma-separated usernames
+      placeholder: alice, bob

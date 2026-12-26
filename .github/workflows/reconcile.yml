@@ -1,0 +1,78 @@
+name: Reconcile Org State
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - "templates/**"
+      - "src/**"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run plan only without applying changes"
+        type: boolean
+        default: true
+
+concurrency:
+  group: org-reconcile
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    env:
+      BROKER_APP_ID: ${{ secrets.ORG_BROKER_APP_ID }}
+      BROKER_APP_PRIVATE_KEY: ${{ secrets.ORG_BROKER_APP_PRIVATE_KEY }}
+    steps:
+      - name: Check broker app secrets
+        id: check
+        run: |
+          if [ -z "$BROKER_APP_ID" ] || [ -z "$BROKER_APP_PRIVATE_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "ORG_BROKER_APP_ID / ORG_BROKER_APP_PRIVATE_KEY not configured yet; skipping live reconciliation. See docs/SETUP_GITHUB_APP.md." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.configured == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.configured == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Mint down-scoped broker token (org-reconciler profile)
+        id: app-token
+        if: steps.check.outputs.configured == 'true'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.ORG_BROKER_APP_ID }}
+          private-key: ${{ secrets.ORG_BROKER_APP_PRIVATE_KEY }}
+          owner: 0trust-Learn-It
+          permission-administration: write
+          permission-members: write
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+
+      - name: Install dependencies
+        if: steps.check.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Run reconciler
+        if: steps.check.outputs.configured == 'true'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm run plan
+          else
+            npm run apply
+          fi

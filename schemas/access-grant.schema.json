@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "access-grant.schema.json",
+  "title": "Time-Bound JIT Access Grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "repository", "principal_type", "principal", "role", "reason", "expires_at"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "repository": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "principal_type": { "type": "string", "enum": ["team", "user"] },
+    "principal": { "type": "string", "minLength": 1 },
+    "role": { "type": "string", "enum": ["pull", "triage", "push", "maintain", "admin"] },
+    "reason": { "type": "string", "minLength": 5 },
+    "expires_at": { "type": "string", "format": "date-time" }
+  }
+}

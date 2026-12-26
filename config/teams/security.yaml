@@ -1,0 +1,9 @@
+slug: security
+name: security
+description: manage security stuff in this org
+privacy: closed
+maintainers:
+  - c2pig
+members: []
+repositories:
+  org: maintain

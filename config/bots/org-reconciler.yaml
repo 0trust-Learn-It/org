@@ -1,0 +1,13 @@
+name: org-reconciler
+description: Reconciles teams, repo roles, JIT grant revocations, and repo scaffolding. Locked strictly to 0trust-Learn-It/org main branch.
+require_main_ref: true
+allowed_caller_repos:
+  - 0trust-Learn-It/org
+allowed_target_repos:
+  - "*"
+permissions:
+  administration: write
+  members: write
+  metadata: read
+  contents: write
+  issues: write

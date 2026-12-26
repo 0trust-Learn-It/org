@@ -1,0 +1,6 @@
+# Protect control-plane config, schemas, reconciler, and reusable workflows
+* @c2pig
+/config/ @c2pig
+/schemas/ @c2pig
+/src/ @c2pig
+/.github/workflows/ @c2pig
