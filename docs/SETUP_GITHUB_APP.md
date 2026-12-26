@@ -52,7 +52,7 @@ If you prefer clicking through GitHub Settings manually:
 
 ## Keyless auth: Workload Federation (current setup)
 
-Workflows no longer store `ORG_BROKER_APP_PRIVATE_KEY`. They request an OIDC token (`id-token: write`) and `actions/create-github-app-token` exchanges it for an installation token using `client-id: ${{ vars.APP_CLIENT_ID }}`.
+Workflows no longer store `ORG_BROKER_APP_PRIVATE_KEY`. They request an OIDC token (`id-token: write`) and `actions/create-github-app-token` exchanges it for an installation token using `client-id: ${{ vars.BROKER_APP_CLIENT_ID }}`.
 
 Create these workload federation policies once, in **App settings -> Credentials -> Workload federation** (an org owner or app manager; GitHub Actions issuer; the app must be private). Each policy trusts one workflow file in one repo on one branch:
 

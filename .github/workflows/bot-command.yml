@@ -45,7 +45,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
+          client-id: ${{ vars.BROKER_APP_CLIENT_ID }}
           owner: 0trust-Learn-It
           repositories: ${{ steps.policy.outputs.repositories }}
           permission-actions: ${{ steps.policy.outputs.permission_actions }}
