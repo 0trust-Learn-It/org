@@ -8,7 +8,7 @@ function baseConfig(): FullConfig {
     org: {
       organization: "0trust-Learn-It",
       broker_app: {
-        name: "org-broker-bot",
+        name: "0trust-app-broker",
         app_id_secret: "ORG_BROKER_APP_ID",
         private_key_secret: "ORG_BROKER_APP_PRIVATE_KEY",
       },

@@ -1,4 +1,4 @@
-# One-Time Setup: Shared Broker GitHub App (`org-broker-bot`)
+# One-Time Setup: Shared Broker GitHub App (`0trust-app-broker`)
 
 GitHub does not provide a headless API to create or install a GitHub App without org-owner clicks. Use the automated manifest helper to cut setup down to **1 command + 2 browser clicks** (and **never write a `.pem` file to disk**).
 

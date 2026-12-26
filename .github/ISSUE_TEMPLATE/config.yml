@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Shared Broker App Setup Guide
     url: https://github.com/0trust-Learn-It/org/blob/main/docs/SETUP_GITHUB_APP.md
-    about: How to register org-broker-bot and configure Organization Secrets
+    about: How to register 0trust-app-broker and configure Organization Secrets

@@ -2,14 +2,14 @@
 
 ## Overview
 
-`0trust-Learn-It/org` is a GitOps self-serve control plane running purely on **GitHub Actions** with a **TypeScript + Octokit** reconciler and a **single centralized GitHub App (`org-broker-bot`)**.
+`0trust-Learn-It/org` is a GitOps self-serve control plane running purely on **GitHub Actions** with a **TypeScript + Octokit** reconciler and a **single centralized GitHub App (`0trust-app-broker`)**.
 
 ```mermaid
 flowchart LR
     Dev["Developer / Issue Form"] -->|PR| Config["config/ (YAML + JSON Schema)"]
     Config -->|PR check| Validate["validate.yml + reusable-security-scan.yml"]
     Validate -->|Approved merge to main| Reconcile["reconcile.yml"]
-    Reconcile -->|Down-scoped 1h token| Broker["org-broker-bot (Shared Broker App)"]
+    Reconcile -->|Down-scoped 1h token| Broker["0trust-app-broker (Shared Broker App)"]
     Broker --> GH["GitHub Org API (teams, repos, roles, labels)"]
     Cron["jit-expiry.yml (every 6h)"] -->|Revoke expired grants| Broker
 ```
