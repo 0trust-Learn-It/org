@@ -54,7 +54,7 @@ jobs:
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           owner: 0trust-Learn-It
-          repositories: ${{ steps.policy.outputs.repositories }}
+          repositories: org # TEMP diagnostic: repo-scoped lookup
           permission-actions: ${{ steps.policy.outputs.permission_actions }}
           permission-administration: ${{ steps.policy.outputs.permission_administration }}
           permission-checks: ${{ steps.policy.outputs.permission_checks }}
