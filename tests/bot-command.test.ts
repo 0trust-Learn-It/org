@@ -8,6 +8,7 @@ describe("parseBotCommand", () => {
   });
 
   it("parses ping, help, status, whoami, audit, and label commands", () => {
+    assert.deepEqual(parseBotCommand("@0trust-auto ping"), { kind: "ping" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker ping"), { kind: "ping" });
     assert.deepEqual(parseBotCommand("@0trust-app-broker"), { kind: "help" });
     assert.deepEqual(parseBotCommand("hey @0trust-app-broker /status"), { kind: "status" });

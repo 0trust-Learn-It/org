@@ -2,7 +2,8 @@ import { Octokit } from "octokit";
 import { loadConfig } from "./loader.js";
 import type { FullConfig } from "./types.js";
 
-export const BOT_MENTION = "@0trust-app-broker";
+export const BOT_MENTION = "@0trust-auto";
+export const BOT_MENTIONS = ["@0trust-auto", "@0trust-app-broker"] as const;
 
 export type ParsedCommand =
   | { kind: "ping" }
@@ -15,10 +16,18 @@ export type ParsedCommand =
 
 export function parseBotCommand(commentBody: string): ParsedCommand | null {
   const lower = commentBody.toLowerCase();
-  const idx = lower.indexOf(BOT_MENTION);
-  if (idx === -1) return null;
+  let matchedMention = "";
+  let bestIdx = -1;
+  for (const mention of BOT_MENTIONS) {
+    const idx = lower.indexOf(mention);
+    if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
+      bestIdx = idx;
+      matchedMention = mention;
+    }
+  }
+  if (bestIdx === -1) return null;
 
-  const after = commentBody.slice(idx + BOT_MENTION.length).trim();
+  const after = commentBody.slice(bestIdx + matchedMention.length).trim();
   const firstLine = (after.split(/\r?\n/)[0] ?? "").trim();
   if (!firstLine) return { kind: "help" };
 
@@ -63,7 +72,7 @@ export function formatHelpMarkdown(): string {
     `| \`${BOT_MENTION} /label <name>\` | Adds an allowlisted org label (\`security\`, \`dependencies\`, \`automation\`) |`,
     `| \`${BOT_MENTION} /help\` | Shows this help message |`,
     "",
-    "_Runs via the `pr-automation` profile (no admin or members write permissions)._",
+    "_Also accepts `@0trust-app-broker`. Runs via the `pr-automation` profile (no admin or members write permissions)._",
   ].join("\n");
 }
 
