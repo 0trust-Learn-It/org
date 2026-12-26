@@ -44,12 +44,12 @@ GITHUB_TOKEN="$(gh auth token)" npm run plan
 ├── tests/                      # Unit tests (loader + planner)
 └── docs/
     ├── ARCHITECTURE.md
-    └── SETUP_GITHUB_APP.md     # One-time setup for org-broker-bot & Org Secrets
+    └── SETUP_GITHUB_APP.md     # One-time setup for 0trust-app-broker & Org Secrets
 ```
 
 ## Bot Model: Shared Broker App (1 App + Scoped Profiles)
 
-This org uses **one centralized GitHub App** (`org-broker-bot`, secrets `ORG_BROKER_APP_ID` and `ORG_BROKER_APP_PRIVATE_KEY`).
+This org uses **one centralized GitHub App** (`0trust-app-broker`, secrets `ORG_BROKER_APP_ID` and `ORG_BROKER_APP_PRIVATE_KEY`).
 
 Instead of creating a new GitHub App for every automation, each file under `config/bots/*.yaml` defines a **scoped profile** specifying:
 - **`allowed_caller_repos`**: which repos may invoke that profile via `reusable-run-bot.yml`
@@ -63,7 +63,7 @@ Instead of creating a new GitHub App for every automation, each file under `conf
 | `pr-automation` | contents/PRs/issues write | opted-in repos | PR comments, labels, pin bumps, auto-fix PRs |
 | `org-reconciler` | admin/members write | `0trust-Learn-It/org` (`main` only) | Teams, roles, JIT revocations, repo scaffolding |
 
-See [docs/SETUP_GITHUB_APP.md](docs/SETUP_GITHUB_APP.md) to register `org-broker-bot` once and configure Organization Secrets.
+See [docs/SETUP_GITHUB_APP.md](docs/SETUP_GITHUB_APP.md) to register `0trust-app-broker` once and configure Organization Secrets.
 
 ## Safety Defaults
 

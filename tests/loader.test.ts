@@ -10,7 +10,7 @@ describe("loadConfig", () => {
   it("loads and validates the repository config/", () => {
     const config = loadConfig(process.cwd());
     assert.equal(config.org.organization, "0trust-Learn-It");
-    assert.equal(config.org.broker_app.name, "org-broker-bot");
+    assert.equal(config.org.broker_app.name, "0trust-app-broker");
     assert.ok(config.teams.length >= 2);
     assert.ok(config.repos.length >= 1);
     assert.ok(config.bots.length >= 3);
