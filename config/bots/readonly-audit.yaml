@@ -1,0 +1,13 @@
+name: readonly-audit
+description: Read-only audits, drift reports, and org inventory checks using a down-scoped broker token.
+require_main_ref: true
+allowed_caller_repos:
+  - 0trust-Learn-It/org
+allowed_target_repos:
+  - 0trust-Learn-It/org
+permissions:
+  metadata: read
+  contents: read
+  pull_requests: read
+  issues: read
+  members: read

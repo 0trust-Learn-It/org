@@ -1,0 +1,42 @@
+name: Create Repository
+description: Scaffold a new repository in 0trust-Learn-It with standard settings and workflows
+title: "[repo] "
+labels: ["automation"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Repository name
+      placeholder: my-new-service
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: Description
+      placeholder: Short description of the repository
+    validations:
+      required: true
+  - type: dropdown
+    id: visibility
+    attributes:
+      label: Visibility
+      options:
+        - public
+        - private
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: template
+    attributes:
+      label: Template (optional)
+      description: Use local:standard-repo or owner/repo (e.g., 0trust-Learn-It/0trust-lab-template)
+      placeholder: local:standard-repo
+  - type: input
+    id: owning_team
+    attributes:
+      label: Owning team slug
+      placeholder: engineering
+    validations:
+      required: true

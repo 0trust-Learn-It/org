@@ -1,0 +1,2 @@
+# Place time-bound JIT access grant YAML files in this directory.
+# See schemas/access-grant.schema.json for required fields.

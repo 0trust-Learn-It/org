@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "org.schema.json",
+  "title": "Organization Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organization", "broker_app", "defaults"],
+  "properties": {
+    "organization": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9-]+$"
+    },
+    "broker_app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "app_id_secret", "private_key_secret"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "app_id_secret": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "private_key_secret": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["team_privacy", "repo_visibility", "delete_branch_on_merge", "default_branch"],
+      "properties": {
+        "team_privacy": { "type": "string", "enum": ["closed", "secret"] },
+        "repo_visibility": { "type": "string", "enum": ["public", "private"] },
+        "allow_auto_merge": { "type": "boolean" },
+        "delete_branch_on_merge": { "type": "boolean" },
+        "default_branch": { "type": "string", "minLength": 1 },
+        "default_labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "color"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "color": { "type": "string", "pattern": "^[0-9a-fA-F]{6}$" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

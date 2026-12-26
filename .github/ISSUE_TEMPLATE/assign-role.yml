@@ -1,0 +1,52 @@
+name: Assign Role / JIT Access Grant
+description: Request standing team access or a time-bound JIT repository role
+title: "[access] "
+labels: ["automation"]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: Repository name
+      placeholder: org
+    validations:
+      required: true
+  - type: dropdown
+    id: principal_type
+    attributes:
+      label: Principal type
+      options:
+        - team
+        - user
+    validations:
+      required: true
+  - type: input
+    id: principal
+    attributes:
+      label: Team slug or GitHub username
+      placeholder: engineering
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Role (GitHub Free built-in roles)
+      options:
+        - pull
+        - triage
+        - push
+        - maintain
+        - admin
+    validations:
+      required: true
+  - type: input
+    id: expires_at
+    attributes:
+      label: Expiration (ISO-8601 UTC, required for temporary/JIT grants)
+      placeholder: 2026-12-31T23:59:59Z
+  - type: textarea
+    id: reason
+    attributes:
+      label: Business reason
+      placeholder: Why is this access needed?
+    validations:
+      required: true

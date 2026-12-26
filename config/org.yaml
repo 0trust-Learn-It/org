@@ -1,0 +1,21 @@
+organization: 0trust-Learn-It
+broker_app:
+  name: org-broker-bot
+  app_id_secret: ORG_BROKER_APP_ID
+  private_key_secret: ORG_BROKER_APP_PRIVATE_KEY
+defaults:
+  team_privacy: closed
+  repo_visibility: private
+  allow_auto_merge: false
+  delete_branch_on_merge: true
+  default_branch: main
+  default_labels:
+    - name: security
+      color: "d93f0b"
+      description: Security finding or review needed
+    - name: dependencies
+      color: "0366d6"
+      description: Dependency or workflow pin updates
+    - name: automation
+      color: "5319e7"
+      description: Created or managed by org automation

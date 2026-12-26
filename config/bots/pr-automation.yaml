@@ -1,0 +1,12 @@
+name: pr-automation
+description: Opens PRs, posts comments, manages labels, and bumps workflow pins using a down-scoped broker token.
+require_main_ref: true
+allowed_caller_repos:
+  - 0trust-Learn-It/org
+allowed_target_repos:
+  - 0trust-Learn-It/org
+permissions:
+  metadata: read
+  contents: write
+  pull_requests: write
+  issues: write

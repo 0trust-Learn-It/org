@@ -1,0 +1,15 @@
+name: org
+description: Self-serve GitHub org control plane (teams, roles, JIT grants, repo scaffolding, and reusable workflows)
+visibility: public
+has_issues: true
+has_wiki: false
+has_projects: false
+delete_branch_on_merge: true
+topics:
+  - gitops
+  - github-actions
+  - developer-experience
+  - platform-engineering
+  - zero-trust
+teams:
+  security: maintain

@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "repo.schema.json",
+  "title": "Repository Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "visibility"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "description": { "type": "string" },
+    "visibility": { "type": "string", "enum": ["public", "private"] },
+    "template": {
+      "type": "string",
+      "description": "Optional template repo ('owner/repo') or local path under templates/ (e.g. 'local:standard-repo')."
+    },
+    "has_issues": { "type": "boolean" },
+    "has_wiki": { "type": "boolean" },
+    "has_projects": { "type": "boolean" },
+    "delete_branch_on_merge": { "type": "boolean" },
+    "topics": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,49}$" }
+    },
+    "teams": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "string",
+        "enum": ["pull", "triage", "push", "maintain", "admin"]
+      }
+    },
+    "archived": { "type": "boolean" }
+  }
+}
