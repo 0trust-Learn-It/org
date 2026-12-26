@@ -64,8 +64,12 @@ export function parseBotCommand(commentBody: string): ParsedCommand | null {
     case "/label":
       return { kind: "label", label: arg.toLowerCase() };
     default:
-      return { kind: "unknown", raw: cmd };
+      return { kind: "unknown", raw: sanitizeCommandToken(cmd) };
   }
+}
+
+export function sanitizeCommandToken(raw: string): string {
+  return raw.replace(/[^a-z0-9/_-]/gi, "").slice(0, 32);
 }
 
 export function formatHelpMarkdown(): string {
@@ -197,6 +201,17 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const brokerOctokit = new Octokit({ auth: brokerToken });
   const readOctokit = new Octokit({ auth: readToken });
+
+  // author_association MEMBER only means "org member"; require real repo permission.
+  const { data: perm } = await brokerOctokit.rest.repos.getCollaboratorPermissionLevel({
+    owner,
+    repo,
+    username: author,
+  });
+  if (!["admin", "maintain", "write"].includes(perm.permission)) {
+    console.log(`Ignoring command from @${author}: repo permission "${perm.permission}" is below write.`);
+    return;
+  }
 
   let reply = "";
 

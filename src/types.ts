@@ -147,6 +147,7 @@ export type PlanAction =
         has_projects: boolean;
         delete_branch_on_merge: boolean;
         archived: boolean;
+        private: boolean;
       }>;
     }
   | {

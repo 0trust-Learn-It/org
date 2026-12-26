@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   checks: read
+  id-token: write
 
 jobs:
   command:
@@ -29,7 +30,7 @@ jobs:
           node-version: "22"
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
       - name: Enforce config/bots/pr-automation.yaml policy
         id: policy
@@ -44,8 +45,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: ${{ secrets.ORG_BROKER_APP_ID }}
-          private-key: ${{ secrets.ORG_BROKER_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.APP_CLIENT_ID }}
           owner: 0trust-Learn-It
           repositories: ${{ steps.policy.outputs.repositories }}
           permission-actions: ${{ steps.policy.outputs.permission_actions }}

@@ -11,11 +11,6 @@ on:
         description: "Comma-separated owner/repo list"
         type: string
         required: true
-    secrets:
-      ORG_BROKER_APP_ID:
-        required: true
-      ORG_BROKER_APP_PRIVATE_KEY:
-        required: true
     outputs:
       repositories:
         description: "Validated target repository names"

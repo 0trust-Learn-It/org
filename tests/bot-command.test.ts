@@ -57,3 +57,11 @@ describe("buildAuditScorecard", () => {
     assert.ok(scorecard.includes("Added lines referencing `admin` | ✅ No"));
   });
 });
+
+describe("sanitizeCommandToken", () => {
+  it("strips markdown and mention characters from echoed command text", async () => {
+    const { sanitizeCommandToken } = await import("../src/bot-command.js");
+    assert.equal(sanitizeCommandToken("`@evil`x"), "evilx");
+    assert.equal(sanitizeCommandToken("a".repeat(100)).length, 32);
+  });
+});

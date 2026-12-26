@@ -82,6 +82,14 @@ export function loadConfig(rootDir = process.cwd()): FullConfig {
   const repos = listYamlFiles(path.join(configDir, "repos")).map((filePath) => {
     const repo = readYamlFile<RepoConfig>(filePath, validateRepo);
     assertFilenameMatches(filePath, repo.name);
+    if (repo.template && !repo.template.startsWith("local:")) {
+      const owner = repo.template.split("/")[0];
+      if (owner !== org.organization) {
+        throw new Error(
+          `Repo "${repo.name}" template "${repo.template}" must be local: or owned by "${org.organization}".`
+        );
+      }
+    }
     if (repo.template?.startsWith("local:")) {
       const localName = repo.template.slice("local:".length);
       const templateDir = path.join(rootDir, "templates", localName);

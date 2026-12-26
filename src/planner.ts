@@ -94,6 +94,9 @@ export function buildPlan(
         if (current.delete_branch_on_merge !== deleteBranchOnMerge) {
           patch.delete_branch_on_merge = deleteBranchOnMerge;
         }
+        if (current.visibility !== repo.visibility) {
+          patch.private = repo.visibility === "private";
+        }
         if (repo.archived !== undefined && current.archived !== repo.archived) {
           patch.archived = repo.archived;
         }
@@ -137,6 +140,15 @@ export function buildPlan(
     }
   }
 
+  // Standing roles declared in config must never be revoked by an expiring JIT grant.
+  const standing = new Set<string>();
+  for (const team of config.teams) {
+    for (const repo of Object.keys(team.repositories)) standing.add(`${team.slug}:${repo}`);
+  }
+  for (const repo of config.repos) {
+    for (const team of Object.keys(repo.teams ?? {})) standing.add(`${team}:${repo.name}`);
+  }
+
   // 4. Time-bound JIT access grants (runs in both reconcile & expire-grants modes)
   for (const grant of config.accessGrants) {
     const expiresAt = new Date(grant.expires_at);
@@ -147,7 +159,7 @@ export function buildPlan(
         actual.teams[grant.principal]?.repositories[grant.repository] ??
         actual.repos[grant.repository]?.teams[grant.principal];
       if (expired) {
-        if (currentRole) {
+        if (currentRole && !standing.has(`${grant.principal}:${grant.repository}`)) {
           actions.push({
             kind: "team.repo.revoke",
             team: grant.principal,
