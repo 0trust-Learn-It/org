@@ -13,6 +13,7 @@
     "plan": "tsx src/reconcile.ts plan",
     "apply": "tsx src/reconcile.ts apply",
     "expire-grants": "tsx src/reconcile.ts expire-grants",
+    "bootstrap-app": "tsx src/bootstrap-app.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
