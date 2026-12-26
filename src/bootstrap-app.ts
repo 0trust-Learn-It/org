@@ -39,13 +39,20 @@ export function buildBrokerManifest(org: string, redirectUrl: string, appName?: 
   };
 }
 
+const HTML_ENTITY_MAP: Readonly<Record<string, string>> = {
+  "&": "&amp;",
+  '"': "&quot;",
+  "'": "&#39;",
+  "<": "&lt;",
+  ">": "&gt;",
+};
+
 export function escapeHtmlAttr(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+  let out = "";
+  for (const ch of value) {
+    out += HTML_ENTITY_MAP[ch] ?? ch;
+  }
+  return out;
 }
 
 export function renderManifestFormHtml(actionUrl: string, manifest: AppManifest): string {
